@@ -9,15 +9,10 @@ package com.presence.chat.socket;
 
 import java.nio.charset.Charset;
 import java.util.*;
-import java.util.logging.*;
 
 import io.netty.buffer.ByteBuf;
-
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
-import io.netty.channel.ChannelPipeline;
-//import org.jboss.netty.channel.ChannelHandler.*;
-
 
 import com.presence.chat.protocol.ChatCommand;
 
@@ -52,25 +47,12 @@ public class ChatProtocolDecoder extends ByteToMessageDecoder {
 		ChatCommand chatCmd = ChatCommand.getCommand(cmd);
 
 		decMsg.setCmd(chatCmd);
-		ByteBuf strBuf = in.readBytes(in.readableBytes() - 1);
-		decMsg.setMessage(strBuf.toString(charset));
-		decMsg.setEndByte(in.readByte());
+		ByteBuf strBuf = in.readBytes(in.readableBytes());
 
-		// What are we doing here?
-		//Object[] obj = new Object[3];
-		//obj[2] = in.copy();
-				
-		//Grab command byte
-		//byte cmd = in.readByte();
-		
-		//obj[0] = ChatCommand.getCommand(cmd);
-		
-		//int readable = in.readableBytes();
-		
-		//obj[1] = in.toString(in.readerIndex(), readable/* - 1*/, charset);
+		String decodedStr = strBuf.toString(charset);
 
-		//Logger.getLogger("global").info(String.format("bytes: %d, decoded cmd: %x, last %x", readable, cmd, in.readByte()));
-		
+		decMsg.setMessage(decodedStr);
+
 		out.add(decMsg);
 	}
 

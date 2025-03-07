@@ -23,17 +23,6 @@ import static com.presence.chat.protocol.ChatCommand.*;
 
 
 public class ChatHandshake extends SimpleChannelInboundHandler<String> {
-
-	/*
-	@Override
-	public void handleUpstream(ChannelHandlerContext ctx, ChannelEvent e) throws Exception {
-		if (e instanceof ChannelStateEvent) {
-			Logger.getLogger("global").info(e.toString());
-		}
-		super.handleUpstream(ctx, e);
-	}
-	*/
-
 	
 	@Override
 	public void channelActive(ChannelHandlerContext ctx) throws Exception {
@@ -48,7 +37,7 @@ public class ChatHandshake extends SimpleChannelInboundHandler<String> {
 		String siteIP = ip.substring(0, ip.lastIndexOf('.') + 1) + "*";
 
 		if (ChatServer.banList().contains(siteIP) || ChatServer.banList().contains(ip)) {
-			Logger.getLogger("global").warning("Attempted login from BANNED IP: " + ip);
+			Logger.getGlobal().warning("Attempted login from BANNED IP: " + ip);
 
 			//Just disconnect the socket
 			ctx.channel().close();
@@ -79,14 +68,16 @@ public class ChatHandshake extends SimpleChannelInboundHandler<String> {
 				//Insert ZChat protocol handler into the pipeline
 			
 			} else {
-				System.out.println("Unknown Incoming Chat Protocol!");
+				Logger.getGlobal().info("Unknown Incoming Chat Protocol!");
+				Logger.getGlobal().info(str);
+
 				return;
 			}
 			
 			ByteBuf endOfCommand = Unpooled.buffer(1);
 			endOfCommand.writeByte(END.commandByte());
 			
-			pipeline.addBefore("protocol", "framer", new DelimiterBasedFrameDecoder(32000, endOfCommand));
+			pipeline.addBefore("protocol", "framer", new DelimiterBasedFrameDecoder(32000, true, endOfCommand));
 			
 			if (nameAndIP == null) {
 				nameAndIP = new String[2];
@@ -94,7 +85,9 @@ public class ChatHandshake extends SimpleChannelInboundHandler<String> {
 				nameAndIP[1] = "Something broke";
 			}
 			
-			Logger.getLogger("global").info(nameAndIP[0] + " connected from " + ctx.channel().remoteAddress());
+			//Logger.getGlobal().info(nameAndIP[0] + " connected from " + ctx.channel().remoteAddress());
+			String[] finalNameAndIP = nameAndIP;
+			Logger.getGlobal().info(() -> finalNameAndIP[0] + " connected from " + ctx.channel().remoteAddress());
 			
 			ChatClient client = new ChatClient(nameAndIP[0], nameAndIP[1]);
 
@@ -123,7 +116,6 @@ public class ChatHandshake extends SimpleChannelInboundHandler<String> {
 		ctx.close();
 		
 		cause.printStackTrace();
-		
-		//disconnect();
+
 	}
 }

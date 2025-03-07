@@ -10,8 +10,6 @@ package com.presence.chat.protocol;
 import io.netty.buffer.*;
 import io.netty.channel.Channel;
 
-import java.util.logging.*;
-
 import com.presence.chat.*;
 
 import static com.presence.chat.ANSIColor.*;
@@ -197,5 +195,9 @@ public abstract class ChatProtocol {
 	
 	public void startSnoop() {
 		bufToSocket(SNOOP.commandByte(), "");
+	}
+
+	public void sendSideChannel(String channel, String message) {
+		chatCmdToSocket(SIDE_CHANNEL.commandByte(), String.format("%s,%s", channel, message));
 	}
 }

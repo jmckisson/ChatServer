@@ -30,7 +30,7 @@ public class CMDHelp implements Command {
 				String key = keys.nextElement();
 				CommandEntry cmdEntry = values.nextElement();
 			
-				cmds[cmdEntry.level].append(String.format("%10s\t-\t%s\n", key, cmdEntry.cmd.help()));
+				cmds[cmdEntry.level].append(String.format("%10s  -  %s\n", key, cmdEntry.cmd.help()));
 			}
 			
 			

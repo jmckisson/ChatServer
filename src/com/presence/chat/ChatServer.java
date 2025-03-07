@@ -119,7 +119,7 @@ public class ChatServer {
 
 
     public static final String VERSION =
-            "jChatServ 2.0, by Humera";
+            "jChatServ 2.0, by Humera (Mudlet Optimized!)";
 
     public static String USAGE_STRING = "Usage: /chat " + ChatPrefs.getName() + " %s";
 
@@ -145,7 +145,7 @@ public class ChatServer {
 
             banList = new ArrayList(Arrays.asList(banArray));
 
-            Logger.getLogger("global").info("Loaded " + banList.size() + " banned IPs");
+            Logger.getGlobal().info("Loaded " + banList.size() + " banned IPs");
         } else
             banList = new ArrayList<String>();
 
@@ -569,7 +569,7 @@ public class ChatServer {
         return slHandler;
     }
 
-    public static void main(String args[]) throws Exception {
+    public static void main(String[] args) throws Exception {
 
         //Setup logging
         LogManager logManager = LogManager.getLogManager();

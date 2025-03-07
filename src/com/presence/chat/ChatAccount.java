@@ -19,6 +19,7 @@ public class ChatAccount implements Serializable {
 	int level;
 	Date lastLogin;
 	boolean compact;
+	boolean sideChannelEnabled;
 	
 	List<String> knownAddresses = null;
 	
@@ -154,6 +155,14 @@ public class ChatAccount implements Serializable {
 	
 	public void setCompact(boolean val) {
 		compact = val;
+	}
+
+	public void setSideChannelEnabled(boolean val) {
+		sideChannelEnabled = val;
+	}
+
+	public boolean isSideChannelEnabled() {
+		return sideChannelEnabled;
 	}
 	
 	public String getField(String field) {

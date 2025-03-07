@@ -8,47 +8,43 @@
 package com.presence.chat.protocol;
 
 public enum ChatCommand {
-	NAME_CHANGE(1),
-	TEXT_ALL(4),
-	TEXT_ONE(5),
-	VERSION(19),
-	PING_REQUEST(26),
-	PING_RESPONSE(27),
-	SNOOP(30),
-	SNOOP_DATA(31),
-	SNOOP_COLOR(32),
-	END(255);
-	
-	public static ChatCommand getCommand(byte cmd) {
-		if (cmd == 1)
-			return NAME_CHANGE;
-		else if (cmd == 4)
-			return TEXT_ALL;
-		else if (cmd == 5)
-			return TEXT_ONE;
-		else if (cmd == 19)
-			return VERSION;
-		else if (cmd == 26)
-			return PING_REQUEST;
-		else if (cmd == 27)
-			return PING_RESPONSE;
-		else if (cmd == 30)
-			return SNOOP;
-		else if (cmd == 31)
-			return SNOOP_DATA;
-		else if (cmd == 32)
-			return SNOOP_COLOR;
-			
-		return END;
-	}
-	
-	private byte cmd;
-	
-	private ChatCommand(int cmd) {
-		this.cmd = (byte)cmd;
-	}
-	
-	public byte commandByte() {
-		return cmd;
-	}
+    NAME_CHANGE(1),
+    TEXT_ALL(4),
+    TEXT_ONE(5),
+    VERSION(19),
+    PING_REQUEST(26),
+    PING_RESPONSE(27),
+    SNOOP(30),
+    SNOOP_DATA(31),
+    SNOOP_COLOR(32),
+    SIDE_CHANNEL(40),
+    END(255);
+
+    public static ChatCommand getCommand(byte cmd) {
+
+        return switch (cmd) {
+            case 1 -> NAME_CHANGE;
+            case 4 -> TEXT_ALL;
+            case 5 -> TEXT_ONE;
+            case 19 -> VERSION;
+            case 26 -> PING_REQUEST;
+            case 27 -> PING_RESPONSE;
+            case 30 -> SNOOP;
+            case 31 -> SNOOP_DATA;
+            case 32 -> SNOOP_COLOR;
+            case 40 -> SIDE_CHANNEL;
+            default -> END;
+        };
+
+    }
+
+    private final byte cmd;
+
+    ChatCommand(int cmd) {
+        this.cmd = (byte)cmd;
+    }
+
+    public byte commandByte() {
+        return cmd;
+    }
 }
