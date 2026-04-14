@@ -23,14 +23,15 @@ public class ChatLog {
 
 	public ChatLog(String name) {
 		this.name = name;
-		
+
 		//Setup logging
 		roomLog = Logger.getLogger(name);
 		roomLog.setUseParentHandlers(false);
-		
+
 		//File log uses ansi stripping formatter
 		try {
-			Handler fileHandler = new FileHandler("log/room_" + name + "_%g.log", 1000000, 10, true);
+			String safeName = name.replaceAll("[^A-Za-z0-9_\\-]", "_");
+			Handler fileHandler = new FileHandler("log/room_" + safeName + "_%g.log", 1000000, 10, true);
 			fileHandler.setFormatter(new ChatLogANSIStrippedFormatter());
 			roomLog.addHandler(fileHandler);
 		} catch (IOException e) {

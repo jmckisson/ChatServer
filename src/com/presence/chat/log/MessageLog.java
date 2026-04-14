@@ -30,7 +30,8 @@ public class MessageLog {
 		
 		//File log uses ansi stripping formatter
 		try {
-			Handler fileHandler = new FileHandler("log/messages_" + name + "_%g.log", 1000000, 10, true);
+			String safeName = name.replaceAll("[^A-Za-z0-9_\\-]", "_");
+			Handler fileHandler = new FileHandler("log/messages_" + safeName + "_%g.log", 1000000, 10, true);
 			fileHandler.setFormatter(new ChatLogANSIStrippedFormatter());
 			msgLog.addHandler(fileHandler);
 		} catch (IOException e) {
