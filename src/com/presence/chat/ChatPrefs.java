@@ -16,6 +16,7 @@ public class ChatPrefs {
 	static Preferences prefs = Preferences.userNodeForPackage(ChatPrefs.class);
 	
 	static final String PREF_AUTHIP			= "IP Auth";
+	static final String PREF_GUEST_ENABLED	= "Guest Enabled";
 	static final String PREF_MOTD			= "Server MOTD";
 	static final String PREF_NAME			= "Server Name";
 	static final String PREF_PORT			= "Server Port";
@@ -33,9 +34,17 @@ public class ChatPrefs {
 	public static boolean getIPAuth() {
 		return prefs.getBoolean(PREF_AUTHIP, true);
 	}
-	
+
 	public static void setIPAuth(boolean val) {
 		prefs.putBoolean(PREF_AUTHIP, val);
+	}
+
+	public static boolean guestEnabled() {
+		return prefs.getBoolean(PREF_GUEST_ENABLED, false);
+	}
+
+	public static void setGuestEnabled(boolean val) {
+		prefs.putBoolean(PREF_GUEST_ENABLED, val);
 	}
 	
 	public static String getMOTD() {

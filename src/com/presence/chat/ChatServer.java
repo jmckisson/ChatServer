@@ -87,6 +87,7 @@ public class ChatServer {
         commands.put("add", new CommandEntry(new CMDAdd(), 3));
         commands.put("auth", new CommandEntry(new CMDAuth(), 3));
         commands.put("fjoin", new CommandEntry(new CMDForceJoin(), 3));
+        commands.put("gueston", new CommandEntry(new CMDGuestOn(), 3));
         commands.put("silent", new CommandEntry(new CMDSilent(), 3));
         //commands.put("snoop",	new CommandEntry(new CMDSnoop(), 3));
         //remove Force removal of a channel

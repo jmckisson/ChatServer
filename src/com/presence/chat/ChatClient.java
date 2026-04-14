@@ -279,10 +279,33 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
             //Check if account exists
             if (account == null) {
-                serverChat("I did not find an account for you, please contact an administrator.");
+                if (!ChatPrefs.guestEnabled()) {
+                    serverChat("I did not find an account for you, please contact an administrator.");
+                    myChannel.close();
+                    return;
+                }
 
-                //Client isnt in clients table yet, so just close socket
-                myChannel.close();
+                //No account found, offer guest access with level 1 privileges
+                myAccount = new TemporaryChatAccount(myName);
+                myAccount.setLevel(1);
+
+                serverChat("No account found. Type 'guest' to join with limited privileges, or contact an administrator.");
+
+                authTimer = new Timer(1000 * 15,
+                                      new ActionListener() {
+                                          public void actionPerformed(ActionEvent e) {
+                                              if (authenticated)
+                                                  return;
+
+                                              serverChat("Connection Timeout Expired");
+
+                                              myChannel.close();
+                                          }
+                                      }
+                );
+                authTimer.setRepeats(false);
+                authTimer.start();
+
                 return;
             }
 
@@ -782,14 +805,21 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
         //Treat this input as a password if the client is not yet authenticated
         if (!isAuthenticated()) {
-            //User supplied a password, check if it matches
-
             ChatAccount account = getAccount();
-
-            //System.out.printf("comparing '%s' to '%s'\n", matcher.group(2), account.getPassword());
-
             String pwStr = matcherChatPrivate.group(2);
 
+            //Check if this is a guest login attempt (no account found at connect time)
+            if (account instanceof TemporaryChatAccount) {
+                if (pwStr.trim().equalsIgnoreCase("guest")) {
+                    setAuthenticated(true, "Guest Auth");
+                } else {
+                    serverChat("Type 'guest' to join as a guest, or contact an administrator for an account.");
+                    getProtocol().closeSocket();
+                }
+                return;
+            }
+
+            //User supplied a password, check if it matches
             BCrypt.Result result = BCrypt.verifyer().verify(pwStr.toCharArray(), account.getPassword().toCharArray());
 
             if (result.verified) {
@@ -797,11 +827,6 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
             } else {
                 serverChat("Incorrect Password");
-
-                //Logger.getGlobal().info("account password hash:");
-                //Logger.getGlobal().info(account.getPassword());
-                //Logger.getGlobal().info("hash result:");
-                //Logger.getGlobal().info(bcryptHashString);
 
                 getProtocol().closeSocket();
             }

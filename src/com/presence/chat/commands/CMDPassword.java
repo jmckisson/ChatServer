@@ -9,6 +9,7 @@ package com.presence.chat.commands;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 import com.presence.chat.*;
+import com.presence.chat.TemporaryChatAccount;
 
 public class CMDPassword implements Command {
 
@@ -22,7 +23,12 @@ public class CMDPassword implements Command {
 
 
 	public boolean execute(ChatClient sender, String[] args) {
-	
+
+		if (sender.getAccount() instanceof TemporaryChatAccount) {
+			sender.serverChat("Guests cannot change passwords.");
+			return true;
+		}
+
 		if (args.length < 2) {
 			sender.serverChat(usage());
 			return true;
