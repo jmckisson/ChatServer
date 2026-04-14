@@ -29,9 +29,10 @@ public class Bulletin_Board implements ChatPlugin {
 	static final String FILEPATH = "board.xml";
 	
 	public void register() {
-	
+		PluginManager.allowTypes(BoardEntry.class, java.util.Vector.class);
+
 		XStream xs = PluginManager.getXStream();
-		
+
 		xs.alias("entry", BoardEntry.class);
 		
 		xs.useAttributeFor(BoardEntry.class, "author");

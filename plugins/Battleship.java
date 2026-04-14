@@ -27,8 +27,10 @@ public class Battleship implements ChatPlugin {
 	static final String HISTORY_PATH = "bship.xml";
 
 	public void register() {
+		PluginManager.allowTypes(java.util.ArrayList.class, java.lang.String.class);
+
 		XStream xs = PluginManager.getXStream();
-		
+
 		try {
 			loadHistory();
 		} catch (FileNotFoundException e) {

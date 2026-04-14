@@ -17,6 +17,8 @@ import com.presence.chat.ChatPrefs;
 import com.presence.chat.ChatServer;
 import com.presence.chat.event.NotificationEvent;
 import com.thoughtworks.xstream.*;
+import com.thoughtworks.xstream.security.NoTypePermission;
+import com.thoughtworks.xstream.security.PrimitiveTypePermission;
 
 public class PluginManager {
 	ClassLoader classLoader;
@@ -29,12 +31,17 @@ public class PluginManager {
 	
 	public PluginManager() {
 		pluginsTable = new Hashtable<String, String>();
-		
+		initXStream();
+		instance = this;
+	}
+
+	private void initXStream() {
 		xstream = new XStream();
+		xstream.addPermission(NoTypePermission.NONE);
+		xstream.addPermission(PrimitiveTypePermission.PRIMITIVES);
+		xstream.allowTypesByWildcard(new String[] {"java.lang.*", "java.util.*"});
 		xstream.setClassLoader(getClassLoader());
 		xstream.autodetectAnnotations(true);
-		
-		instance = this;
 	}
 	
 	public static Hashtable<String, String> getPlugins() {
@@ -48,6 +55,15 @@ public class PluginManager {
 	 */
 	public static XStream getXStream() {
 		return instance.xstream;
+	}
+
+	/**
+	 * Whitelists one or more classes for XStream deserialization.
+	 * Plugins MUST call this from register() for every class they pass to loadRecords() / saveRecords().
+	 * @param types The plugin-specific classes to permit
+	 */
+	public static void allowTypes(Class<?>... types) {
+		instance.xstream.allowTypes(types);
 	}
 	
 	
@@ -179,15 +195,13 @@ public class PluginManager {
 		
 		xstream.setClassLoader(null);
 		xstream = null;
-		
+
 		((ChatPluginClassLoader)classLoader).clearCache();
 		classLoader = null;
 		System.gc();
 		System.gc();
-		
-		xstream = new XStream();
-		xstream.autodetectAnnotations(true);
-		xstream.setClassLoader(getClassLoader());
+
+		initXStream();
 		installPlugins();
 	}
 

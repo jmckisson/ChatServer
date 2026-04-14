@@ -48,9 +48,10 @@ public class Server_Stats implements ChatPlugin {
 	LinkedList<Integer> chats, maxOnline;
 
 	public void register() {
-		
+		PluginManager.allowTypes(java.util.LinkedList.class, java.lang.Integer.class);
+
 		XStream xs = PluginManager.getXStream();
-		
+
 		try {
 			loadEntries();
 		} catch (FileNotFoundException e) {
