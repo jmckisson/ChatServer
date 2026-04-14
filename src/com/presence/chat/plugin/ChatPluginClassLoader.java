@@ -347,9 +347,7 @@ public class ChatPluginClassLoader extends ClassLoader {
 		BufferedInputStream bis = null;
 		try {
 			ZipFile jarFile = new ZipFile(jar);
-			Enumeration entries = jarFile.entries();
-			while (entries.hasMoreElements()) {
-				ZipEntry entry = (ZipEntry) entries.nextElement();
+			for (ZipEntry entry : Collections.list(jarFile.entries())) {
         		if (entry.getName().equals(name)) {
 					bis = new BufferedInputStream(jarFile.getInputStream(entry));
 					int size = (int)entry.getSize();

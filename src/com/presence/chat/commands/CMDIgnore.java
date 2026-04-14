@@ -8,7 +8,6 @@
 package com.presence.chat.commands;
 
 import java.util.List;
-import java.util.Vector;
 
 import com.presence.chat.*;
 
@@ -20,7 +19,7 @@ public class CMDIgnore implements Command {
 
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "ignore [person]");
+		return String.format(ChatServer.sUsageString, "ignore [person]");
 	}
 
 

@@ -85,7 +85,7 @@ public class Battleship implements ChatPlugin {
 						
 	class CMDBShip implements Command {
 		public String help() { return "Battleship Control"; }
-		public String usage() { return String.format(ChatServer.USAGE_STRING, "bship <stuff>"); }
+		public String usage() { return String.format(ChatServer.sUsageString, "bship <stuff>"); }
 		
 		
 		private Point parsePosition(String pos) {

@@ -24,7 +24,7 @@ public class CMDAccountInfo implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "acinfo <name>");
+		return String.format(ChatServer.sUsageString, "acinfo <name>");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

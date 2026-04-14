@@ -24,7 +24,7 @@ public class CMDPlugins implements Command {
 	 * Show a one liner explaining the syntax of the command.
 	 */
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "plugins");
+		return String.format(ChatServer.sUsageString, "plugins");
 	}
 
 	/**
@@ -40,10 +40,8 @@ public class CMDPlugins implements Command {
 	
 		StringBuilder strBuf = new StringBuilder("Installed Plugins:\n");
 		
-		Enumeration<String> en = plugins.keys();
-		
-		while (en.hasMoreElements()) {
-			strBuf.append(String.format("%s\n", en.nextElement()));
+		for (String key : plugins.keySet()) {
+			strBuf.append(String.format("%s\n", key));
 		}
 		
 		sender.sendChat(strBuf.toString());

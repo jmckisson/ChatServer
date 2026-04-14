@@ -22,7 +22,7 @@ public class CMDAdd implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "add <name> <password> [lvl]");
+		return String.format(ChatServer.sUsageString, "add <name> <password> [lvl]");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

@@ -15,8 +15,6 @@ import java.util.logging.*;
 import com.presence.chat.event.NotificationEvent;
 import com.presence.chat.log.*;
 
-import com.presence.chat.*;
-
 import static com.presence.chat.ANSIColor.*;
 
 public class ChatRoom {
@@ -170,7 +168,7 @@ public class ChatRoom {
 
             String msg = String.format("Room [%s%s%s] has been destroyed", YEL, name, RED);
 
-            ChatServer.getRoom("main").echo(ChatServer.HEADER + msg, null);
+            ChatServer.getRoom("main").echo(ChatServer.sHeader + msg, null);
 
             Logger.getGlobal().info(msg);
 
@@ -186,7 +184,7 @@ public class ChatRoom {
         String msg = String.format("[%s%s%s] %s%s%s has left the room", YEL, name, RED, WHT, person.getName(), RED);
 
         //Notify the room that a person has left
-        echo(ChatServer.HEADER + msg, null);
+        echo(ChatServer.sHeader + msg, null);
 
         Logger.getGlobal().info(msg);
 

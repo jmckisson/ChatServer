@@ -20,7 +20,7 @@ public class CMDLoadPlugin implements Command {
 	}
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "load <plugin>");
+		return String.format(ChatServer.sUsageString, "load <plugin>");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

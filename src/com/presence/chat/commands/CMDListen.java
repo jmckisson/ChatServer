@@ -7,11 +7,7 @@
 //
 package com.presence.chat.commands;
 
-import java.util.logging.*;
-
 import com.presence.chat.*;
-
-import static com.presence.chat.ANSIColor.*;
 
 public class CMDListen implements Command {
 	public String help() {
@@ -19,7 +15,7 @@ public class CMDListen implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "listen <room> [password]");
+		return String.format(ChatServer.sUsageString, "listen <room> [password]");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

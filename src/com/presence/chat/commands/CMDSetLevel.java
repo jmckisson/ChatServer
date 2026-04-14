@@ -21,7 +21,7 @@ public class CMDSetLevel implements Command {
 	
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "setlvl <account> <#>");
+		return String.format(ChatServer.sUsageString, "setlvl <account> <#>");
 	}
 
 

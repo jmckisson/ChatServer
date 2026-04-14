@@ -19,7 +19,7 @@ public class CMDMOTD implements Command {
 	
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "motd [msg]");
+		return String.format(ChatServer.sUsageString, "motd [msg]");
 	}
 
 

@@ -7,8 +7,6 @@
 //
 package com.presence.chat;
 
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.net.*;
 import java.util.*;
 import java.util.logging.*;
@@ -27,7 +25,6 @@ import com.presence.chat.log.*;
 import com.presence.chat.protocol.*;
 
 import static com.presence.chat.ANSIColor.*;
-import static com.presence.chat.protocol.ChatCommand.*;
 
 public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
     ChatProtocol protocol = null;
@@ -164,7 +161,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
         if (!val) {
             //Kick them or something?
-            Logger.getLogger("global").info(myName + " un-authenticated");
+            Logger.getGlobal().info(myName + " un-authenticated");
             ChatServer.disconnectClient(this);
 
             return;
@@ -201,7 +198,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
         // Close the socket outside the lock (no re-entrant lock needed here).
         if (zomb != null) {
-            Logger.getLogger("global").info(zomb.getName() + " displaced by new login, disconnecting");
+            Logger.getGlobal().info(zomb.getName() + " displaced by new login, disconnecting");
             Channel zombSock = zomb.getSocket();
             if (zombSock != null)
                 zombSock.close();
@@ -220,7 +217,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         String str = String.format("%s%s%s has connected %s(%s%s%s)%s",
                                    WHT, myName, RED, YEL, RED, reason, YEL, RED);
 
-        ChatServer.echo(ChatServer.HEADER + str);
+        ChatServer.echo(ChatServer.sHeader + str);
 
         Logger.getLogger("main").info(str);
 
@@ -264,7 +261,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
                 serverChat(
                         "Grats you're the first person to connect! I have made you a super admin... please change your password.");
             } else {
-                Logger.getLogger("global")
+                Logger.getGlobal()
                       .warning(String.format("Error trying to add initial super admin account for %s", myName));
             }
 
@@ -289,20 +286,17 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
                 myAccount = new TemporaryChatAccount(myName);
                 myAccount.setLevel(1);
 
-                serverChat("No account found. Type 'guest' to join with limited privileges, or contact an administrator.");
+                serverChat(
+                        "No account found. Type 'guest' to join with limited privileges, or contact an administrator.");
 
-                authTimer = new Timer(1000 * 15,
-                                      new ActionListener() {
-                                          public void actionPerformed(ActionEvent e) {
-                                              if (authenticated)
-                                                  return;
+                authTimer = new Timer(1000 * 15, e -> {
+                    if (authenticated)
+                        return;
 
-                                              serverChat("Connection Timeout Expired");
+                    serverChat("Connection Timeout Expired");
 
-                                              myChannel.close();
-                                          }
-                                      }
-                );
+                    myChannel.close();
+                });
                 authTimer.setRepeats(false);
                 authTimer.start();
 
@@ -328,18 +322,14 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
             serverChat("Password required, you have 15 seconds to chat me your password");
 
-            authTimer = new Timer(1000 * 15,
-                                  new ActionListener() {
-                                      public void actionPerformed(ActionEvent e) {
-                                          if (authenticated)
-                                              return;
+            authTimer = new Timer(1000 * 15, e -> {
+                if (authenticated)
+                    return;
 
-                                          serverChat("Password Timeout Expired");
+                serverChat("Password Timeout Expired");
 
-                                          myChannel.close();
-                                      }
-                                  }
-            );
+                myChannel.close();
+            });
             authTimer.setRepeats(false);
             authTimer.start();
 
@@ -382,13 +372,13 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
                                        WHT, myName, RED, exceptionString);
 
             //Let other ppl know someone disconnected
-            ChatServer.echo(ChatServer.HEADER + str);
+            ChatServer.echo(ChatServer.sHeader + str);
 
             //Add it to the main room log
             Logger.getLogger("main").info(str);
         }
 
-        Logger.getLogger("global").info(String.format("%s has disconnected", myName));
+        Logger.getGlobal().info(String.format("%s has disconnected", myName));
 
         ChatServer.getNotificationCenter().post(new NotificationEvent("ClientDisconnected", myName));
     }
@@ -467,10 +457,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         if (!found) {
 
             //Ok now look thru all the accounts
-            Enumeration<ChatAccount> en = AccountManager.getAccounts().elements();
-
-            while (en.hasMoreElements()) {
-                ChatAccount ac = en.nextElement();
+            for (ChatAccount ac : AccountManager.getAccounts()) {
 
                 //Skip own account and null account(?)
                 if (ac == myAccount)
@@ -488,10 +475,8 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
             //someone else stole our name, so kick them
 
             ChatClient impostor = null;
-            Iterator<ChatClient> it = ChatServer.getClients().iterator();
 
-            while (it.hasNext()) {
-                ChatClient c = it.next();
+            for (ChatClient c : ChatServer.getClients()) {
                 ChatAccount ac = c.getAccount();
                 String name = ac.getName();
 
@@ -597,9 +582,9 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
                 String gagMsg = String.format("%s%s%s Auto-Gagged for spamming", WHT, myName, RED);
 
-                ChatServer.echo(ChatServer.HEADER + gagMsg);
+                ChatServer.echo(ChatServer.sHeader + gagMsg);
 
-                Logger.getLogger("global").info(gagMsg);
+                Logger.getGlobal().info(gagMsg);
             }
 
             //Reset gag time to 15 seconds
@@ -613,7 +598,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         trimMatcher.reset(msg);
 
         if (!trimMatcher.find()) {
-            Logger.getLogger("global").warning("Unable to match anything?!");
+            Logger.getGlobal().warning("Unable to match anything?!");
             return;
         }
 
@@ -658,14 +643,14 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         if (protocol != null)
             protocol.sendChat(str);
         else
-            Logger.getLogger("global").warning(String.format("Protocol null when trying to chat to %s", myName));
+            Logger.getGlobal().warning(String.format("Protocol null when trying to chat to %s", myName));
     }
 
     public void sendSideChannel(String channel, String message) {
         if (protocol != null)
             protocol.sendSideChannel(channel, message);
         else
-            Logger.getLogger("global").warning(String.format("Protocol null when trying to sidechannel to %s", myName));
+            Logger.getGlobal().warning(String.format("Protocol null when trying to sidechannel to %s", myName));
     }
 
     public void sendNameChange(String name) {
@@ -675,7 +660,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
     public void startSnoop(ChatClient client) {
 
         if (snoopers == null)
-            snoopers = new LinkedList<ChatClient>();
+            snoopers = new LinkedList<>();
 
         if (snoopers.contains(client))
             client.serverChat(String.format("You're already snooping %s!", myName));
@@ -710,9 +695,6 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
 
     void handleSnoopData(String str) {
-        //if (snoopLog == null)
-        //	snoopLog = new StringBuilder();
-
         StringBuilder strBuf = new StringBuilder();
 
         byte[] data = str.getBytes();
@@ -743,7 +725,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
     }
 
     private void sendSnoopData(String str) {
-        if (snoopers == null || snoopers.size() == 0)
+        if (snoopers == null || snoopers.isEmpty())
             return;
 
         for (ChatClient c : snoopers) {
@@ -788,7 +770,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         matcherChatPrivate.reset(content);
 
         if (!matcherChatPrivate.find()) {
-            Logger.getLogger("global").info("Invalid private chat syntax from " + getName());
+            Logger.getGlobal().info("Invalid private chat syntax from " + getName());
             System.out.println(content + NRM);
 
             return;
@@ -799,7 +781,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
         //Make sure incoming chat name matches the name of the client sending the command
         if (!myName.equals(clientName)) {
-            Logger.getLogger("global").info(String.format("\tClient names do not match!  %s / %s", myName, clientName));
+            Logger.getGlobal().info(String.format("\tClient names do not match!  %s / %s", myName, clientName));
             return;
         }
 

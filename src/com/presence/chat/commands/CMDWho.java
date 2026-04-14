@@ -11,7 +11,6 @@ import java.util.*;
 import java.util.logging.*;
 
 import com.presence.chat.*;
-import com.presence.chat.protocol.*;
 
 import static com.presence.chat.ANSIColor.*;
 
@@ -81,6 +80,6 @@ public class CMDWho implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "who");
+		return String.format(ChatServer.sUsageString, "who");
 	}
 }

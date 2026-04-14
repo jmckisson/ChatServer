@@ -25,7 +25,7 @@ public class CMDAccounts implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "accounts");
+		return String.format(ChatServer.sUsageString, "accounts");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

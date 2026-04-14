@@ -16,7 +16,7 @@ public class CMDJoinRoom implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "join <room> [password]");
+		return String.format(ChatServer.sUsageString, "join <room> [password]");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

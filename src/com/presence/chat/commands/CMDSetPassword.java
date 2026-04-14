@@ -22,7 +22,7 @@ public class CMDSetPassword implements Command {
 	
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "setpw <account> <password>");
+		return String.format(ChatServer.sUsageString, "setpw <account> <password>");
 	}
 
 

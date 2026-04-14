@@ -14,7 +14,7 @@ public class CMDGuestOn implements Command {
 	}
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "gueston");
+		return String.format(ChatServer.sUsageString, "gueston");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

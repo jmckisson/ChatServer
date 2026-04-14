@@ -7,8 +7,6 @@
 //
 package com.presence.chat.commands;
 
-import java.awt.event.*;
-import java.util.logging.*;
 import javax.swing.Timer;
 
 import com.presence.chat.*;
@@ -31,7 +29,7 @@ public class CMDAuth implements Command {
 	
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "auth");
+		return String.format(ChatServer.sUsageString, "auth");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {
@@ -43,17 +41,14 @@ public class CMDAuth implements Command {
 		if (AccountManager.authEnabled()) {
 			AccountManager.setAuth(false);
 			
-			authTimer = new Timer(1000 * 60 * 2, new ActionListener() {
-				public void actionPerformed(ActionEvent e) {
-				
-					if (AccountManager.authEnabled())
-						return;
+			authTimer = new Timer(1000 * 60 * 2, e -> {
+				if (AccountManager.authEnabled())
+					return;
 
-					AccountManager.setAuth(true);
-					
-					//Send notification
-					ChatServer.echo(String.format(TEMPLATE, "enabled", "System"));
-				}
+				AccountManager.setAuth(true);
+
+				//Send notification
+				ChatServer.echo(String.format(TEMPLATE, "enabled", "System"));
 			});
 			
 			authTimer.setRepeats(false);

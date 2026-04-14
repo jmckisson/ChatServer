@@ -10,7 +10,6 @@ import java.io.*;
 import java.util.LinkedList;
 import java.text.DecimalFormat;
 
-import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.logging.*;
 import javax.swing.Timer;
@@ -84,11 +83,7 @@ public class Server_Stats implements ChatPlugin {
 		int initialDelay = (int)(timeConst - (difMillis - (difHours * timeConst)));
 		Logger.getLogger("global").info("Initial delay: " + initialDelay);
 
-		hourlyAL = new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				pushStats();
-			}
-		};
+		hourlyAL = e -> pushStats();
 
 	
 		hourlyTimer = new Timer(timeConst, hourlyAL);	//one hour
@@ -247,7 +242,7 @@ public class Server_Stats implements ChatPlugin {
 	class CMDStats implements Command {
 		public String help() { return "View Server Statistics"; }
 		
-		public String usage() { return String.format(ChatServer.USAGE_STRING, "stats <daily|hourly>"); }
+		public String usage() { return String.format(ChatServer.sUsageString, "stats <daily|hourly>"); }
 		
 		public boolean execute(ChatClient sender, String[] args) {
 			

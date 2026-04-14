@@ -17,7 +17,7 @@ public class CMDMessageLog extends CMDLog implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "plog [<#>|<grep> [<#>]]");
+		return String.format(ChatServer.sUsageString, "plog [<#>|<grep> [<#>]]");
 	}
 
 

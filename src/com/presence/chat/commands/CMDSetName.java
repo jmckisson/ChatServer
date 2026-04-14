@@ -8,11 +8,8 @@
 package com.presence.chat.commands;
 
 import java.util.List;
-import java.util.logging.*;
 
 import com.presence.chat.*;
-
-import static com.presence.chat.ANSIColor.*;
 
 public class CMDSetName implements Command {
 	public String help() {
@@ -20,7 +17,7 @@ public class CMDSetName implements Command {
 	}
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "setname <name>");
+		return String.format(ChatServer.sUsageString, "setname <name>");
 	}
 
 

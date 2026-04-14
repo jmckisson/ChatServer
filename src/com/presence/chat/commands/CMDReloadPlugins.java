@@ -15,7 +15,7 @@ public class CMDReloadPlugins implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "reload");
+		return String.format(ChatServer.sUsageString, "reload");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

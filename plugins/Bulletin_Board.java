@@ -7,7 +7,6 @@
 //
 
 import java.io.*;
-import java.text.DateFormat;
 import java.util.logging.*;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -177,7 +176,7 @@ public class Bulletin_Board implements ChatPlugin {
 	class CMDPost implements Command {
 		public String help() { return "Post a message to the Bulletin Board"; }
 		
-		public String usage() { return String.format(ChatServer.USAGE_STRING, "post \"title\" message"); }
+		public String usage() { return String.format(ChatServer.sUsageString, "post \"title\" message"); }
 	
 		public boolean execute(ChatClient sender, String[] args) {
 			if (args.length < 2) {	//Command has no arguments, just list the board entries to the client
@@ -219,7 +218,7 @@ public class Bulletin_Board implements ChatPlugin {
 	class CMDRead implements Command {
 		public String help() { return "Read a message on the Bulletin Board"; }
 		
-		public String usage() { return String.format(ChatServer.USAGE_STRING, "read [#]"); }
+		public String usage() { return String.format(ChatServer.sUsageString, "read [#]"); }
 	
 		//args[1] is the argument after the actual command
 		public boolean execute(ChatClient sender, String[] args) {
@@ -257,7 +256,7 @@ public class Bulletin_Board implements ChatPlugin {
 	class CMDRemove implements Command {
 		public String help() { return "Remove a message from the Bulletin Board"; }
 		
-		public String usage() { return String.format(ChatServer.USAGE_STRING, "remove [#]"); }
+		public String usage() { return String.format(ChatServer.sUsageString, "remove [#]"); }
 		
 		public boolean execute(ChatClient sender, String[] args) {
 			//We can remove someones post if we are the author, or if we're level 5

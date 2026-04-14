@@ -7,7 +7,6 @@
 //
 package com.presence.chat.commands;
 
-import java.util.*;
 import java.util.logging.*;
 
 import com.presence.chat.*;
@@ -23,7 +22,7 @@ public class CMDChatPrivate implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "pmsg <person> <msg>");
+		return String.format(ChatServer.sUsageString, "pmsg <person> <msg>");
 	}
 	
 

@@ -7,10 +7,8 @@
 //
 package com.presence.chat.commands;
 
-import java.awt.event.*;
 import java.io.File;
 import java.util.logging.*;
-import javax.swing.Timer;
 
 import com.presence.chat.*;
 
@@ -25,7 +23,7 @@ public class CMDShutdown implements Command {
 	
 
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "shutdown [time | stop]");
+		return String.format(ChatServer.sUsageString, "shutdown [time | stop]");
 	}
 
 

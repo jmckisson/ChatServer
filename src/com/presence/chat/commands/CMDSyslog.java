@@ -8,7 +8,6 @@
 package com.presence.chat.commands;
 
 import com.presence.chat.*;
-import com.presence.chat.log.*;
 
 public class CMDSyslog implements Command {
 
@@ -17,7 +16,7 @@ public class CMDSyslog implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "syslog [<#>|<grep> [<#>]]");
+		return String.format(ChatServer.sUsageString, "syslog [<#>|<grep> [<#>]]");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

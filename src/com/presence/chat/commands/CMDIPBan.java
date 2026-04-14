@@ -9,15 +9,13 @@ package com.presence.chat.commands;
 
 import com.presence.chat.*;
 
-import java.util.*;
-
 public class CMDIPBan implements Command {
 	public String help() {
 		return "Ban or Unban an IP";
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "ipban <list|unban IPADDR|IPADDR>");
+		return String.format(ChatServer.sUsageString, "ipban <list|unban IPADDR|IPADDR>");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

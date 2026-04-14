@@ -7,7 +7,6 @@
 //
 package com.presence.chat;
 
-import java.net.*;
 import java.io.*;
 import java.util.*;
 import java.util.logging.*;
@@ -26,6 +25,8 @@ import com.presence.chat.plugin.*;
 import com.presence.chat.socket.*;
 
 
+import javax.swing.Timer;
+
 import static com.presence.chat.ANSIColor.*;
 
 public class ChatServer {
@@ -42,22 +43,22 @@ public class ChatServer {
         return notificationCenter;
     }
 
-    static List<ChatClient> clients = new ArrayList<ChatClient>();
-    static Hashtable<String, ChatRoom> rooms = new Hashtable<String, ChatRoom>();
+    static List<ChatClient> clients = new ArrayList<>();
+    static Map<String, ChatRoom> rooms = new HashMap<>();
 
-    static Hashtable<String, CommandEntry> commands;
+    static Map<String, CommandEntry> commands;
 
     static List<String> banList;
 
-    javax.swing.Timer spamTimer = null;
-    javax.swing.Timer shutdownTimer = null;
+    Timer spamTimer = null;
+    Timer shutdownTimer = null;
 
     //should these be static?
     static ChatLogHandler slHandler;
     static Logger sysLog;
 
     public static void loadCommands() {
-        commands = new Hashtable<String, CommandEntry>();
+        commands = new HashMap<>();
 
         //Level 0 commands
         commands.put("ca", new CommandEntry(new CMDChatAll(), 0));
@@ -122,9 +123,9 @@ public class ChatServer {
     public static final String VERSION =
             "jChatServ 2.0, by Humera (Mudlet Optimized!)";
 
-    public static String USAGE_STRING = "Usage: /chat " + ChatPrefs.getName() + " %s";
+    public static String sUsageString = "Usage: /chat " + ChatPrefs.getName() + " %s";
 
-    public static String HEADER = String.format("%s%s[%s%s%s] ", BLD, RED, WHT, ChatPrefs.getName(), RED);
+    public static String sHeader = String.format("%s%s[%s%s%s] ", BLD, RED, WHT, ChatPrefs.getName(), RED);
 
     boolean keepRunning = true;
 
@@ -141,14 +142,14 @@ public class ChatServer {
         //Ban list
         String banString = ChatPrefs.getPref("BanList", "");
         System.out.println(banString);
-        if (!banString.equals("")) {
+        if (!banString.isEmpty()) {
             String[] banArray = banString.substring(1, banString.length() - 1).split(", ");
 
-            banList = new ArrayList(Arrays.asList(banArray));
+            banList = new ArrayList<>(Arrays.asList(banArray));
 
             Logger.getGlobal().info("Loaded " + banList.size() + " banned IPs");
         } else
-            banList = new ArrayList<String>();
+            banList = new ArrayList<>();
 
         stats = new ServerStats();
 
@@ -180,7 +181,7 @@ public class ChatServer {
 
         AccountManager.saveAccounts();
 
-        while (clients.size() > 0)
+        while (!clients.isEmpty())
             disconnectClient(clients.get(0));
 
         telnetServer.shutdown();
@@ -198,20 +199,18 @@ public class ChatServer {
 
     void initSpamTimer() {
         //Set up spam timer to reset spam counters every 2 seconds
-        spamTimer = new javax.swing.Timer(2000, new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                for (ChatClient client : clients)
-                    client.spamThresh = 0;
+        spamTimer = new Timer(2000, e -> {
+            for (ChatClient client : clients)
+                client.spamThresh = 0;
 
-                spamTimer.start();
-            }
+            spamTimer.start();
         });
         spamTimer.setRepeats(false);
         spamTimer.start();
     }
 
 
-    static public void addClient(ChatClient client) {
+    public static void addClient(ChatClient client) {
         synchronized (clients) {
             clients.add(client);
         }
@@ -220,7 +219,7 @@ public class ChatServer {
     /**
      * Closes a clients socket, removes them from the client list
      */
-    static public void disconnectClient(ChatClient client) {
+    public static void disconnectClient(ChatClient client) {
         Channel sock = client.getSocket();
 
         synchronized (clients) {
@@ -322,7 +321,6 @@ public class ChatServer {
 
         if (cmdEntry == null || cmdEntry.level > client.getAccount().getLevel()) {
             client.serverChat(String.format("You idiot!  There is no <%s> command!", args[0]));
-            return;
         } else {
             instance.stats.cmds++;
 
@@ -340,7 +338,7 @@ public class ChatServer {
         return commands.get(cmd);
     }
 
-    public static Hashtable<String, CommandEntry> getCommands() {
+    public static Map<String, CommandEntry> getCommands() {
         return commands;
     }
 
@@ -371,11 +369,8 @@ public class ChatServer {
      */
     public static boolean checkOnlineAccount(String testName, String skip) {
         synchronized (clients) {
-            Iterator<ChatClient> it = clients.iterator();
 
-            while (it.hasNext()) {
-                ChatClient c = it.next();
-
+            for (ChatClient c : clients) {
                 String name = c.getAccount().getName();
 
                 if (name != null && name.equalsIgnoreCase(testName) && !name.equalsIgnoreCase(skip)) {
@@ -391,9 +386,7 @@ public class ChatServer {
     public static ChatClient getClientByName(String name) {
 
         synchronized (clients) {
-            for (Iterator<ChatClient> it = getClients().iterator(); it.hasNext(); ) {
-                ChatClient targ = it.next();
-
+            for (ChatClient targ : getClients()) {
                 if (targ.getName() == null) continue;
 
                 if (targ.getName().equalsIgnoreCase(name))
@@ -458,7 +451,7 @@ public class ChatServer {
         return r;
     }
 
-    public static Hashtable<String, ChatRoom> getRooms() {
+    public static Map<String, ChatRoom> getRooms() {
         return rooms;
     }
 
@@ -519,15 +512,13 @@ public class ChatServer {
         if (shutdownTimer != null)
             shutdownTimer = null;
 
-        shutdownTimer = new javax.swing.Timer(seconds * 1000, new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                echo(String.format("%s[%s%s%s] Server %sRestart%s",
-                                   RED, WHT, ChatPrefs.getName(), RED, YEL, RED));
+        shutdownTimer = new Timer(seconds * 1000, e -> {
+            echo(String.format("%s[%s%s%s] Server %sRestart%s",
+                               RED, WHT, ChatPrefs.getName(), RED, YEL, RED));
 
-                keepRunning = false;
+            keepRunning = false;
 
-                //mainSelector.wakeup();
-            }
+            //mainSelector.wakeup();
         });
 
         shutdownTimer.setRepeats(false);
@@ -535,7 +526,7 @@ public class ChatServer {
     }
 
 
-    static void parseArgs(String args[]) {
+    static void parseArgs(String[] args) {
         int n = 0;
 
         while (args.length >= n + 1) {
@@ -560,8 +551,9 @@ public class ChatServer {
     public static void printStringBytes(String str) {
         StringBuilder strBuf = new StringBuilder();
         byte[] b = str.getBytes();
-        for (int i = 0; i < b.length; i++)
+        for (int i = 0; i < b.length; i++) {
             strBuf.append(String.format("%02X ", b[i]));
+        }
 
         System.out.println(strBuf.toString() + "\n");
     }

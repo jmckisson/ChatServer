@@ -7,30 +7,26 @@
 //
 package com.presence.chat.commands;
 
-import java.util.Enumeration;
+import java.util.Map;
 
 import com.presence.chat.*;
 
 public class CMDHelp implements Command {
 
 	public boolean execute(ChatClient sender, String[] args) {
-	
+
 		if (args.length < 2) {
-			
+
 			StringBuilder[] cmds = new StringBuilder[6];
-			
+
 			for (int i = 0; i < 6; i++)
 				cmds[i] = new StringBuilder(String.format("\nLevel %d:\n", i));
 
-			
-			Enumeration<String> keys = ChatServer.getCommands().keys();
-			Enumeration<CommandEntry> values = ChatServer.getCommands().elements();
-			
-			while (keys.hasMoreElements()) {
-				String key = keys.nextElement();
-				CommandEntry cmdEntry = values.nextElement();
-			
-				cmds[cmdEntry.level].append(String.format("%10s  -  %s\n", key, cmdEntry.cmd.help()));
+
+			for (Map.Entry<String, CommandEntry> entry : ChatServer.getCommands().entrySet()) {
+				CommandEntry cmdEntry = entry.getValue();
+
+				cmds[cmdEntry.level].append(String.format("%10s  -  %s\n", entry.getKey(), cmdEntry.cmd.help()));
 			}
 			
 			
@@ -62,7 +58,7 @@ public class CMDHelp implements Command {
 	
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "help <command>");
+		return String.format(ChatServer.sUsageString, "help <command>");
 	}
 	
 	

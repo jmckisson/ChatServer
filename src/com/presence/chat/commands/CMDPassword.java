@@ -18,7 +18,7 @@ public class CMDPassword implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "chpw <password>");
+		return String.format(ChatServer.sUsageString, "chpw <password>");
 	}
 
 

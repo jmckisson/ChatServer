@@ -8,7 +8,6 @@
 package com.presence.chat.commands;
 
 import java.util.*;
-import java.util.logging.*;
 
 import com.presence.chat.*;
 
@@ -21,7 +20,7 @@ public class CMDKick implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "kick <name> [<message>]");
+		return String.format(ChatServer.sUsageString, "kick <name> [<message>]");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

@@ -20,7 +20,7 @@ public class CMDDelete implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "del <name>");
+		return String.format(ChatServer.sUsageString, "del <name>");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

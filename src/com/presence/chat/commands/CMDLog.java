@@ -7,8 +7,6 @@
 //
 package com.presence.chat.commands;
 
-import java.util.logging.*;
-
 import com.presence.chat.*;
 import com.presence.chat.log.*;
 
@@ -19,7 +17,7 @@ public class CMDLog implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "log [<#>|<grep> [<#>]]");
+		return String.format(ChatServer.sUsageString, "log [<#>|<grep> [<#>]]");
 	}
 
 

@@ -7,8 +7,6 @@
 //
 package com.presence.chat.commands;
 
-import java.util.logging.*;
-
 import com.presence.chat.*;
 
 public class CMDSnoop implements Command {
@@ -17,7 +15,7 @@ public class CMDSnoop implements Command {
 	}
 	
 	public String usage() {
-		return String.format(ChatServer.USAGE_STRING, "snoop start|stop <person>");
+		return String.format(ChatServer.sUsageString, "snoop start|stop <person>");
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {

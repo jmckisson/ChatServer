@@ -7,7 +7,6 @@
 //
 package com.presence.chat;
 
-import java.util.Date;
 import java.util.prefs.*;
 
 import static com.presence.chat.ANSIColor.*;
@@ -60,8 +59,8 @@ public class ChatPrefs {
 	}
 	
 	public static void setName(String name) {
-		ChatServer.USAGE_STRING = "Usage: /chat " + ChatPrefs.getName() + " %s";
-		ChatServer.HEADER = String.format("%s%s[%s%s%s] ", BLD, RED, WHT, name, RED);
+		ChatServer.sUsageString = "Usage: /chat " + ChatPrefs.getName() + " %s";
+		ChatServer.sHeader = String.format("%s%s[%s%s%s] ", BLD, RED, WHT, name, RED);
 		prefs.put(PREF_NAME, name);
 	}
 	
