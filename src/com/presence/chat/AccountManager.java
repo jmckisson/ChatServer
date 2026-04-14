@@ -14,6 +14,7 @@ import java.util.logging.*;
 
 import com.thoughtworks.xstream.*;
 import com.thoughtworks.xstream.converters.*;
+import com.thoughtworks.xstream.security.NoTypePermission;
 import com.thoughtworks.xstream.security.PrimitiveTypePermission;
 
 public class AccountManager {
@@ -25,8 +26,10 @@ public class AccountManager {
 	static {
 		xstream = new XStream();
 
-		xstream .addPermission(PrimitiveTypePermission.PRIMITIVES); // allow primitive types
-		xstream.allowTypes(new Class[] {com.presence.chat.ChatAccount.class});
+		xstream.addPermission(NoTypePermission.NONE); // deny all types by default
+		xstream.addPermission(PrimitiveTypePermission.PRIMITIVES);
+		xstream.allowTypesByWildcard(new String[] {"java.lang.*"});
+		xstream.allowTypes(new Class[] {java.util.Vector.class, com.presence.chat.ChatAccount.class});
 		
 		xstream.alias("account", ChatAccount.class);
 		
