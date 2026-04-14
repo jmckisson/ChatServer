@@ -38,6 +38,7 @@ public class CMDAccountInfo implements Command {
 		
 		if (account == null) {
 			sender.serverChat("There is no account by that name");
+			return true;
 		}
 	
 		StringBuilder strBuf = new StringBuilder(BLD);

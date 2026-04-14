@@ -42,6 +42,7 @@ public class CMDSnoop implements Command {
 		
 		if (target == null) {
 			sender.sendChat("I could not locate anyone by that name");
+			return true;
 		}
 		
 		if (command.compareTo("start") == 0) {
