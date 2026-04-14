@@ -1,0 +1,50 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.presence.chat'
+version = '1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.netty:netty-all:4.1.61.Final'
+    implementation 'at.favre.lib:bcrypt:0.10.2'
+    implementation 'com.thoughtworks.xstream:xstream:1.4.21'
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.10'
+    implementation 'com.itextpdf:itextpdf:5.5.6'
+    implementation 'com.lowagie:itext-rtf:2.1.7'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        resources {
+            srcDirs = ['resources']
+        }
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'com.presence.chat.ChatServer',
+            'Implementation-Version': version
+        )
+    }
+    archiveFileName = 'ChatServer.jar'
+    // Bundle all dependencies into a single executable jar
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
