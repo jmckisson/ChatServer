@@ -7,8 +7,9 @@ out/
 # Libraries
 lib/
 
-# Plugin jars
+# Plugin jars and generated metadata
 plugins/*.jar
+plugins/META-INF/
 
 # IDE
 .idea/
