@@ -189,15 +189,23 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
                 if (cl.getName().equalsIgnoreCase(myName) ||
                     cl.getAccount().getName().equalsIgnoreCase(acName)) {
 
-                    //Don't disconnect here, it would cause a ConcurrentModificationException on client list!
                     zomb = cl;
                     break;
                 }
             }
+            // Remove the zombie inside the lock so no concurrent auth can sneak
+            // in a second session for the same account between find and disconnect.
+            if (zomb != null)
+                clients.remove(zomb);
         }
 
-        if (zomb != null)
-            zomb.setAuthenticated(false, null);
+        // Close the socket outside the lock (no re-entrant lock needed here).
+        if (zomb != null) {
+            Logger.getLogger("global").info(zomb.getName() + " displaced by new login, disconnecting");
+            Channel zombSock = zomb.getSocket();
+            if (zombSock != null)
+                zombSock.close();
+        }
 
         //Add to global client list
         ChatServer.addClient(this);
