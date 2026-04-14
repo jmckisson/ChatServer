@@ -297,14 +297,22 @@ public class ChatPluginClassLoader extends ClassLoader {
         String filename = classname.replace('.','/');
         filename += ".class";
         File fullname = new File(path, filename);
-        //ij.IJ.write("loadIt: " + fullname);
-        try { // read the byte codes
+        try {
+            // Ensure the resolved path stays inside the plugins directory
+            String canonicalPlugins = new File(path).getCanonicalPath();
+            String canonicalClass  = fullname.getCanonicalPath();
+            if (!canonicalClass.startsWith(canonicalPlugins + File.separator)
+                    && !canonicalClass.equals(canonicalPlugins)) {
+                throw new SecurityException("Plugin path traversal rejected: " + canonicalClass);
+            }
             InputStream is = new FileInputStream(fullname);
             int bufsize = (int)fullname.length();
             byte buf[] = new byte[bufsize];
             is.read(buf, 0, bufsize);
             is.close();
             return buf;
+        } catch (SecurityException e) {
+            throw e;
         } catch (Exception e) {
             return null;
         }
