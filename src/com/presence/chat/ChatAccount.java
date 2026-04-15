@@ -21,12 +21,12 @@ public class ChatAccount implements Serializable {
 	boolean compact;
 	boolean sideChannelEnabled;
 	
-	List<String> knownAddresses = null;
+	List<String> knownAddresses;
 	
-	List<String> gagList = null;
+	List<String> gagList;
 	
 	//Fields that can be used to store custom information from plugins etc...
-	Map<String, String> customFields = null;
+	Map<String, String> customFields;
 	
 	public ChatAccount(String name) {
 		this(name, "", 0);
@@ -41,7 +41,7 @@ public class ChatAccount implements Serializable {
 		this.password = password;
 		this.level = level;
 		
-		Logger.getLogger("global").info("New account for " + name);
+		Logger.getGlobal().info("New account for " + name);
 	}
 	
 	public void updateLastLogin() {
@@ -60,7 +60,7 @@ public class ChatAccount implements Serializable {
 	 */
 	public void addAddress(String addr) {
 		if (knownAddresses == null)
-			knownAddresses = new ArrayList<String>();
+			knownAddresses = new ArrayList<>();
 			
 		knownAddresses.add(addr);
 		
@@ -87,7 +87,7 @@ public class ChatAccount implements Serializable {
 	
 	public void addGag(String name) {
 		if (gagList == null)
-			gagList = new Vector<String>();
+			gagList = new ArrayList<>();
 			
 		gagList.add(name.toLowerCase());
 		
@@ -136,7 +136,7 @@ public class ChatAccount implements Serializable {
 	public void setPassword(String newPass) {
 		password = newPass;
 		
-		knownAddresses = new ArrayList<String>();
+		knownAddresses = new ArrayList<>();
 		
 		AccountManager.saveAccounts();
 	}
@@ -167,14 +167,14 @@ public class ChatAccount implements Serializable {
 	
 	public String getField(String field) {
 		if (customFields == null)
-			customFields = new HashMap<String, String>();
+			customFields = new HashMap<>();
 			
 		return customFields.get(field);
 	}
 	
 	public String setField(String field, String value) {
 		if (customFields == null)
-			customFields = new HashMap<String, String>();
+			customFields = new HashMap<>();
 	
 		return customFields.put(field, value);
 	}

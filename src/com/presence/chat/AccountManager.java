@@ -69,15 +69,13 @@ public class AccountManager {
 			return;
 		}
 			
-		BufferedReader in = new BufferedReader(new FileReader(FILEPATH));
 		StringBuilder xml = new StringBuilder();
-		
+
 		String str;
-		try {
+		try (BufferedReader in = new BufferedReader(new FileReader(FILEPATH))) {
 			while ((str = in.readLine()) != null) {
 				xml.append(str);
 			}
-			in.close();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

@@ -250,8 +250,9 @@ public class ChatRoom {
     public void echo(String msg, ChatClient from, ChatClient exclude) {
 
         //Check silent status, if room is silent only people level 3 and above may speak
-        if (silent && from.getAccount().getLevel() < 3) {
-            from.sendChat("This room has been silenced!");
+        if (silent && (from == null || from.getAccount().getLevel() < 3)) {
+            if (from != null)
+                from.sendChat("This room has been silenced!");
             return;
         }
 

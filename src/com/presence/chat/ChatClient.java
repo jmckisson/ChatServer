@@ -27,36 +27,33 @@ import com.presence.chat.protocol.*;
 import static com.presence.chat.ANSIColor.*;
 
 public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
-    ChatProtocol protocol = null;
-    Channel myChannel = null;
-    ChatRoom myRoom = null;
+    private ChatProtocol protocol;
+    private Channel myChannel;
+    private ChatRoom myRoom;
 
-    ChatAccount myAccount = null;
+    private ChatAccount myAccount;
 
-    MessageLog messageLog = null;
-    StringBuilder snoopLog = null;
+    private MessageLog messageLog;
+    StringBuilder snoopLog;
 
-    boolean snooping = false;
-    List<ChatClient> snoopers = null;
+    private boolean snooping = false;
+    private List<ChatClient> snoopers;
 
-    Timer authTimer = null;
+    private Timer authTimer;
 
-    DecodedMsg lastEvent = null;
-    Throwable exception = null;
+    private DecodedMsg lastEvent;
+    private Throwable exception;
 
-    String myName;
-    String address;
-    String version;
-    int port;
+    private String myName;
+    private String address;
 
-    boolean authenticated;
-    boolean isGagged;
-    boolean isSideChannelEnabled;
+    private boolean authenticated;
+    private boolean isGagged;
 
-    public int spamThresh = 0;
-    long gagTime;
+    private int spamThreshold = 0;
+    private long gagTime;
 
-    public long lastActivity;
+    private long lastActivity;
 
     public ChatClient(String name, String ip) {
         //Logger.getLogger("global").info("new ChatClient: " + name + "("+ip+")");
@@ -67,7 +64,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
     @Override
     public void channelRead0(ChannelHandlerContext ctx, DecodedMsg msg) {
         lastEvent = msg;
-        lastActivity = System.currentTimeMillis();
+        updateActivity();
 
         //Grab command byte and message
         ChatCommand cmd = msg.getCmd();
@@ -81,7 +78,6 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
 
         case VERSION:
             protocol.setVersion(message);
-            //setVersion(message);
             return;
 
         }
@@ -124,8 +120,10 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         exception = e;
 
         DecodedMsg msg = lastEvent;
-        String str = msg.getMessage();
-        System.out.println(str);
+        if (msg != null) {
+            String str = msg.getMessage();
+            System.out.println(str);
+        }
         //System.out.println(ByteBufUtil.hexDump((ByteBuf)obj[2]));
         //System.out.println("=======");
 
@@ -183,8 +181,8 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         List<ChatClient> clients = ChatServer.getClients();
         synchronized (clients) {
             for (ChatClient cl : clients) {
-                if (cl.getName().equalsIgnoreCase(myName) ||
-                    cl.getAccount().getName().equalsIgnoreCase(acName)) {
+                if ((cl.getName() != null && cl.getName().equalsIgnoreCase(myName)) ||
+                    (cl.getAccount() != null && cl.getAccount().getName().equalsIgnoreCase(acName))) {
 
                     zomb = cl;
                     break;
@@ -575,7 +573,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         }
 
         //If this chat is above threshold then we're spamming
-        if (getAccount().getLevel() < 2 && ChatPrefs.spamProtection() && ++spamThresh >= ChatPrefs.getSpamThreshold()) {
+        if (getAccount().getLevel() < 2 && ChatPrefs.spamProtection() && ++spamThreshold >= ChatPrefs.getSpamThreshold()) {
             //Don't spam everyone else if we're already gagged
             if (!isGagged) {
                 isGagged = true;
@@ -681,7 +679,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
     }
 
     public void stopSnoop(ChatClient client) {
-        if (!snoopers.contains(client))
+        if (snoopers == null || !snoopers.contains(client))
             client.serverChat("You're not snooping them!");
         else {
             snoopers.remove(client);
@@ -698,6 +696,7 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
         StringBuilder strBuf = new StringBuilder();
 
         byte[] data = str.getBytes();
+        if (data.length <= 4) return;
         int len = data.length - 4;
         String line = new String(data, 4, len);
 
@@ -827,10 +826,16 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
             serverChat(String.format("You idiot!  There is no <%s> command!", args[0]));
 
         } else {
-            //instance.stats.cmds++;
-            ChatServer.instance.stats.cmds++;
+            ChatServer.getStats().cmds++;
 
             cmdEntry.cmd.execute(this, args);
         }
+    }
+
+    public void updateActivity() {
+        lastActivity = System.currentTimeMillis();
+    }
+    public void resetSpamThreshold() {
+        spamThreshold = 0;
     }
 }

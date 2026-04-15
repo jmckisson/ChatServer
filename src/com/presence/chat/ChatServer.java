@@ -12,7 +12,6 @@ import java.util.*;
 import java.util.logging.*;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
-import java.awt.event.*;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 import com.presence.chat.event.NotificationCenter;
@@ -24,40 +23,43 @@ import com.presence.chat.log.*;
 import com.presence.chat.plugin.*;
 import com.presence.chat.socket.*;
 
-
 import javax.swing.Timer;
 
 import static com.presence.chat.ANSIColor.*;
 
 public class ChatServer {
 
-    static ChatServer instance;
+    private static ChatServer instance;
 
     public static ChatServer getServer() {
         return instance;
     }
 
-    static NotificationCenter notificationCenter = new NotificationCenter();
+    public static ChatServer create() throws Exception {
+        instance = new ChatServer();
+        return instance;
+    }
+
+    private static final NotificationCenter notificationCenter = new NotificationCenter();
 
     public static NotificationCenter getNotificationCenter() {
         return notificationCenter;
     }
 
-    static List<ChatClient> clients = new ArrayList<>();
-    static Map<String, ChatRoom> rooms = new HashMap<>();
+    private static final List<ChatClient> clients = new ArrayList<>();
+    private static final Map<String, ChatRoom> rooms = new HashMap<>();
 
-    static Map<String, CommandEntry> commands;
+    private static Map<String, CommandEntry> commands;
 
-    static List<String> banList;
+    private static List<String> banList;
 
-    Timer spamTimer = null;
-    Timer shutdownTimer = null;
+    private Timer spamTimer;
+    private Timer shutdownTimer;
 
-    //should these be static?
     static ChatLogHandler slHandler;
     static Logger sysLog;
 
-    public static void loadCommands() {
+    private static void loadCommands() {
         commands = new HashMap<>();
 
         //Level 0 commands
@@ -88,7 +90,6 @@ public class ChatServer {
         commands.put("add", new CommandEntry(new CMDAdd(), 3));
         commands.put("auth", new CommandEntry(new CMDAuth(), 3));
         commands.put("fjoin", new CommandEntry(new CMDForceJoin(), 3));
-        commands.put("gueston", new CommandEntry(new CMDGuestOn(), 3));
         commands.put("silent", new CommandEntry(new CMDSilent(), 3));
         //commands.put("snoop",	new CommandEntry(new CMDSnoop(), 3));
         //remove Force removal of a channel
@@ -103,6 +104,7 @@ public class ChatServer {
         //Level 5 commands
         commands.put("accounts", new CommandEntry(new CMDAccounts(), 5));
         commands.put("del", new CommandEntry(new CMDDelete(), 5));
+        commands.put("gueston", new CommandEntry(new CMDGuestOn(), 5));
         commands.put("info", new CommandEntry(new CMDStats(), 5));
         commands.put("ipban", new CommandEntry(new CMDIPBan(), 5));
         commands.put("load", new CommandEntry(new CMDLoadPlugin(), 5));
@@ -115,41 +117,40 @@ public class ChatServer {
         //commands.put("wl",		new CommandEntry(new CMDWriteLog(), 5));
     }
 
-    public static void addCommand(String str, Command cmd, int level) {
-        commands.put(str, new CommandEntry(cmd, level));
-    }
-
-
-    public static final String VERSION =
-            "jChatServ 2.0, by Humera (Mudlet Optimized!)";
-
-    public static String sUsageString = "Usage: /chat " + ChatPrefs.getName() + " %s";
-
-    public static String sHeader = String.format("%s%s[%s%s%s] ", BLD, RED, WHT, ChatPrefs.getName(), RED);
-
-    boolean keepRunning = true;
-
-    public PluginManager pManager;
-
-    ServerStats stats;
-
-    public ChatServer() throws Exception {
-
-        instance = this;
-
-        loadCommands();
-
-        //Ban list
+    private static void loadBanList() {
         String banString = ChatPrefs.getPref("BanList", "");
-        System.out.println(banString);
         if (!banString.isEmpty()) {
             String[] banArray = banString.substring(1, banString.length() - 1).split(", ");
 
             banList = new ArrayList<>(Arrays.asList(banArray));
 
             Logger.getGlobal().info("Loaded " + banList.size() + " banned IPs");
-        } else
+        } else {
             banList = new ArrayList<>();
+        }
+    }
+
+    public static void addCommand(String str, Command cmd, int level) {
+        commands.put(str, new CommandEntry(cmd, level));
+    }
+
+    public static final String VERSION =
+            "jChatServ 2.1";
+
+    public static String sUsageString = "Usage: /chat " + ChatPrefs.getName() + " %s";
+
+    public static String sHeader = String.format("%s%s[%s%s%s] ", BLD, RED, WHT, ChatPrefs.getName(), RED);
+
+    private TelnetServer telnetServer;
+
+    private PluginManager pManager;
+
+    static ServerStats stats;
+
+    private ChatServer() throws Exception {
+
+        loadCommands();
+        loadBanList();
 
         stats = new ServerStats();
 
@@ -166,23 +167,19 @@ public class ChatServer {
 
         initSpamTimer();
 
-        TelnetServer telnetServer = new TelnetServer(ChatPrefs.getPort());
+        telnetServer = new TelnetServer(ChatPrefs.getPort());
 
-        while (keepRunning) {
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-            }
-        }
+        telnetServer.awaitShutdown();
 
-        Logger.getLogger("global").info("Serving shutting down");
+        Logger.getGlobal().info("Serving shutting down");
 
-        ChatServer.getNotificationCenter().post(new NotificationEvent("ServerShutdown", null));
+        getNotificationCenter().post(new NotificationEvent("ServerShutdown", null));
 
         AccountManager.saveAccounts();
 
-        while (!clients.isEmpty())
+        while (!clients.isEmpty()) {
             disconnectClient(clients.get(0));
+        }
 
         telnetServer.shutdown();
     }
@@ -200,8 +197,10 @@ public class ChatServer {
     void initSpamTimer() {
         //Set up spam timer to reset spam counters every 2 seconds
         spamTimer = new Timer(2000, e -> {
-            for (ChatClient client : clients)
-                client.spamThresh = 0;
+            synchronized (clients) {
+                for (ChatClient client : clients)
+                    client.resetSpamThreshold();
+            }
 
             spamTimer.start();
         });
@@ -250,17 +249,18 @@ public class ChatServer {
     }
 
     public static ServerStats getStats() {
-        return instance.stats;
+        return stats;
     }
 
-    /**
-     * Process a server command from a client
-     * @param myClient Client that sent the personal msg
-     * @param content Contents of the msg
-     */
+
     static final Matcher matcherChatPrivate =
             Pattern.compile("\\s*(.*) chats to you, '(.*)'\\s*", Pattern.DOTALL).matcher("");
 
+    /**
+     * Process a server command from a client
+     * @param client Client that sent the personal msg
+     * @param content Contents of the msg
+     */
     public static void processCommand(ChatClient client, String content) {
 
         //String trimmed = content.trim();	//does this trim off escape characters?
@@ -268,7 +268,7 @@ public class ChatServer {
         matcherChatPrivate.reset(content);
 
         if (!matcherChatPrivate.find()) {
-            Logger.getLogger("global").info("Invalid private chat syntax from " + client.getName());
+            Logger.getGlobal().info("Invalid private chat syntax from " + client.getName());
             System.out.println(content + NRM);
 
             return;
@@ -279,7 +279,7 @@ public class ChatServer {
 
         //Make sure incoming chat name matches the name of the client sending the command
         if (!myName.equals(clientName)) {
-            Logger.getLogger("global").info(String.format("\tClient names do not match!  %s / %s", myName, clientName));
+            Logger.getGlobal().info(String.format("\tClient names do not match!  %s / %s", myName, clientName));
             return;
         }
 
@@ -301,11 +301,6 @@ public class ChatServer {
             } else {
                 client.serverChat("Incorrect Password");
 
-                //Logger.getGlobal().info("account password hash:");
-                //Logger.getGlobal().info(account.getPassword());
-                //Logger.getGlobal().info("hash result:");
-                //Logger.getGlobal().info(bcryptHashString);
-
                 client.getProtocol().closeSocket();
             }
 
@@ -322,7 +317,7 @@ public class ChatServer {
         if (cmdEntry == null || cmdEntry.level > client.getAccount().getLevel()) {
             client.serverChat(String.format("You idiot!  There is no <%s> command!", args[0]));
         } else {
-            instance.stats.cmds++;
+            stats.cmds++;
 
             cmdEntry.cmd.execute(client, args);
         }
@@ -348,11 +343,8 @@ public class ChatServer {
      */
     public static boolean checkOnlineName(String testName, String skip) {
         synchronized (clients) {
-            Iterator<ChatClient> it = clients.iterator();
 
-            while (it.hasNext()) {
-                ChatClient c = it.next();
-
+            for (ChatClient c : clients) {
                 String name = c.getName();
 
                 if (name != null && name.equalsIgnoreCase(testName) && !name.equalsIgnoreCase(skip)) {
@@ -371,6 +363,7 @@ public class ChatServer {
         synchronized (clients) {
 
             for (ChatClient c : clients) {
+                if (c.getAccount() == null) continue;
                 String name = c.getAccount().getName();
 
                 if (name != null && name.equalsIgnoreCase(testName) && !name.equalsIgnoreCase(skip)) {
@@ -415,62 +408,48 @@ public class ChatServer {
         String roomName = args[0].toLowerCase();
         String password = null;
 
-        ChatRoom r = rooms.get(roomName);
-        if (r == null) {
-            int minLevel = 0;
+        synchronized (rooms) {
+            ChatRoom r = rooms.get(roomName);
+            if (r == null) {
+                int minLevel = 0;
 
-            //Check if a password has been supplied
+                //Check if a password has been supplied
 
-            if (args.length == 2) {
-                //args[1] is either the password or minLevel
-                try {
-                    minLevel = Integer.parseInt(args[1]);
-                } catch (NumberFormatException e) {
-                    //Wasnt a number, so its the password
+                if (args.length == 2) {
+                    //args[1] is either the password or minLevel
+                    try {
+                        minLevel = Integer.parseInt(args[1]);
+                    } catch (NumberFormatException e) {
+                        //Wasnt a number, so its the password
+                        password = args[1];
+                    }
+                } else if (args.length == 3) {
+                    //Password is second argument
                     password = args[1];
-                }
-            } else if (args.length == 3) {
-                //Password is second argument
-                password = args[1];
 
-                //MinLevel is 3rd argument
-                try {
-                    minLevel = Integer.parseInt(args[2]);
-                } catch (NumberFormatException e) {
+                    //MinLevel is 3rd argument
+                    try {
+                        minLevel = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                    }
                 }
+
+                minLevel = Math.min(minLevel, 5);
+                minLevel = Math.max(minLevel, 0);
+
+                r = new ChatRoom(roomName, password, minLevel);
+
+                rooms.put(roomName, r);
             }
 
-            minLevel = Math.min(minLevel, 5);
-            minLevel = Math.max(minLevel, 0);
-
-            r = new ChatRoom(roomName, password, minLevel);
-
-            rooms.put(roomName, r);
+            return r;
         }
-
-        return r;
     }
 
     public static Map<String, ChatRoom> getRooms() {
         return rooms;
     }
 
-
-    /**
-     * Echo a message to everyone in all rooms
-     * @param msg Message to be displayed
-     */
-	/*
-	public static void echo(String msg) {
-		Enumeration<ChatRoom> e = rooms.elements();
-		
-		while (e.hasMoreElements()) {
-			ChatRoom room = e.nextElement();
-			
-			room.echo(msg, null);
-		}
-	}
-	*/
     public static String makeANSI(String str) {
         str = str.replace("&k", BLK).replace("&r", RED).replace("&g", GRN).replace("&y", YEL).replace("&b", BLU)
                  .replace("&m", MAG)
@@ -479,13 +458,18 @@ public class ChatServer {
         return str;
     }
 
+    /**
+     * Echo a message to everyone in all rooms
+     * @param msg Message to be displayed
+     */
     public static void echo(String msg) {
 
-        for (ChatClient c : clients) {
-            c.sendChatAll(msg);
+        synchronized (clients) {
+            for (ChatClient c : clients) {
+                c.sendChatAll(msg);
+            }
         }
 
-        //Logger.getLogger("global").info(ANSIColor.strip(msg));
     }
 
     public static void abortShutdown() {
@@ -497,7 +481,7 @@ public class ChatServer {
             shutdownTimer.stop();
             shutdownTimer = null;
 
-            ChatServer.echo(String.format("%s[%s%s%s] %sServer Shutdown aborted",
+            echo(String.format("%s[%s%s%s] %sServer Shutdown aborted",
                                           RED, WHT, ChatPrefs.getName(), RED, YEL));
         }
     }
@@ -509,16 +493,16 @@ public class ChatServer {
 
     void _shutdown(int seconds) {
 
-        if (shutdownTimer != null)
+        if (shutdownTimer != null) {
+            shutdownTimer.stop();
             shutdownTimer = null;
+        }
 
         shutdownTimer = new Timer(seconds * 1000, e -> {
             echo(String.format("%s[%s%s%s] Server %sRestart%s",
                                RED, WHT, ChatPrefs.getName(), RED, YEL, RED));
 
-            keepRunning = false;
-
-            //mainSelector.wakeup();
+            telnetServer.close();
         });
 
         shutdownTimer.setRepeats(false);
@@ -529,7 +513,7 @@ public class ChatServer {
     static void parseArgs(String[] args) {
         int n = 0;
 
-        while (args.length >= n + 1) {
+        while (args.length >= n + 2) {
 
             if (args[n + 1] != null /*&& !args[n + 1].startsWith("-")*/) {
 
@@ -555,7 +539,7 @@ public class ChatServer {
             strBuf.append(String.format("%02X ", b[i]));
         }
 
-        System.out.println(strBuf.toString() + "\n");
+        System.out.println(strBuf.toString() + '\n');
     }
 
     public static ChatLogHandler getSystemLog() {
@@ -568,7 +552,7 @@ public class ChatServer {
         LogManager logManager = LogManager.getLogManager();
         logManager.reset();
 
-        sysLog = Logger.getLogger("global");
+        sysLog = Logger.getGlobal();
 
         sysLog.setUseParentHandlers(false);
 
@@ -607,7 +591,7 @@ public class ChatServer {
         parseArgs(args);
 
         try {
-            new ChatServer();
+            create();
         } catch (Exception e) {
             e.printStackTrace();
         }

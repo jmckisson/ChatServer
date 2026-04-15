@@ -105,7 +105,9 @@ public class ChatHandshake extends SimpleChannelInboundHandler<String> {
 			client.checkAuth();
 			
 		} else {
-			//Use Telnet protocol
+			//Non-CHAT protocol (e.g. raw Telnet) — not supported; close the connection
+			Logger.getGlobal().info("Non-CHAT connection rejected (no ':' prefix): " + str);
+			ctx.channel().close();
 		}
 		
 	}

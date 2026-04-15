@@ -7,8 +7,6 @@
 //
 package com.presence.chat.protocol;
 
-import java.nio.ByteBuffer;
-
 import com.presence.chat.*;
 
 import static com.presence.chat.ANSIColor.*;
@@ -45,7 +43,7 @@ public class TelnetProtocol extends ChatProtocol {
 	 */
 	void handleConnectedState(String data) {
 	
-		myClient.lastActivity = System.currentTimeMillis();
+		myClient.updateActivity();
 		
 		//Ok, telnet is simple, just extract content and process the command
 		//We need to encapsulate the content as well

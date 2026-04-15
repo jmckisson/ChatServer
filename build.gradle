@@ -38,15 +38,41 @@ jar {
     manifest {
         attributes(
             'Main-Class': 'com.presence.chat.ChatServer',
-            'Implementation-Version': version
+            'Implementation-Version': version,
+            'Class-Path': configurations.runtimeClasspath.collect { "libs/${it.name}" }.join(' ')
         )
     }
     archiveFileName = 'ChatServer.jar'
-    // Bundle all dependencies into a single executable jar
-    from {
-        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+}
+
+task install(dependsOn: jar) {
+    group = 'build'
+    description = 'Installs ChatServer.jar and dependency libs into $CHAT_HOME'
+
+    doLast {
+        def chatHome = System.getenv('CHAT_HOME')
+        if (!chatHome) {
+            throw new GradleException('CHAT_HOME environment variable is not set')
+        }
+
+        def destDir = file(chatHome)
+        def libsDir = file("${chatHome}/libs")
+        libsDir.mkdirs()
+
+        // Copy main jar
+        copy {
+            from jar.archiveFile
+            into destDir
+        }
+
+        // Copy dependency jars
+        copy {
+            from configurations.runtimeClasspath
+            into libsDir
+        }
+
+        logger.lifecycle("Installed to ${chatHome}")
     }
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 // Plugin build tasks
@@ -76,17 +102,17 @@ task compilePluginShared(type: JavaCompile, dependsOn: jar) {
 }
 
 task compileBulletinBoard(type: JavaCompile, dependsOn: [jar, compilePluginShared]) {
-    source = fileTree(pluginsDir) { include 'Bulletin_Board.java', 'BoardEntry.java' }
+    source = fileTree(pluginsDir) { include 'BulletinBoard.java', 'BoardEntry.java' }
     classpath = files(jar.archiveFile, "${pluginClassesDir}/shared")
-    destinationDirectory = file("${pluginClassesDir}/Bulletin_Board")
+    destinationDirectory = file("${pluginClassesDir}/BulletinBoard")
     sourceCompatibility = '17'
     targetCompatibility = '17'
 }
 
 task jarBulletinBoard(type: Jar, dependsOn: compileBulletinBoard) {
-    archiveFileName = 'Bulletin_Board.jar'
+    archiveFileName = 'BulletinBoard.jar'
     destinationDirectory = pluginsDir
-    from "${pluginClassesDir}/Bulletin_Board"
+    from "${pluginClassesDir}/BulletinBoard"
     from "${pluginClassesDir}/shared"
 }
 

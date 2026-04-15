@@ -23,7 +23,6 @@ import io.netty.handler.codec.string.StringDecoder;
 import io.netty.handler.codec.string.StringEncoder;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
-import io.netty.util.Version;
 
 public class TelnetServer {
 
@@ -34,7 +33,7 @@ public class TelnetServer {
 
 	public TelnetServer(int port) {
 	
-		Logger.getLogger("global").info("Starting... " + ChatServer.VERSION + " on port " + port);
+		Logger.getGlobal().info("Starting... " + ChatServer.VERSION + " on port " + port);
 
 		bossGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
 		workerGroup = new MultiThreadIoEventLoopGroup(NioIoHandler.newFactory());
@@ -61,15 +60,16 @@ public class TelnetServer {
 
 	}
 	
+	public void awaitShutdown() throws InterruptedException {
+		serverChannel.closeFuture().sync();
+	}
+
+	public void close() {
+		serverChannel.close();
+	}
+
 	public void shutdown() {
 		Logger.getGlobal().info("shutdown");
-
-		try {
-			serverChannel.closeFuture().sync();
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
-
 		bossGroup.shutdownGracefully();
 		workerGroup.shutdownGracefully();
 	}
