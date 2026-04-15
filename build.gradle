@@ -48,3 +48,63 @@ jar {
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+// Plugin build tasks
+def pluginsDir = file('plugins')
+def pluginClassesDir = file('build/plugin-classes')
+
+task compileBattleship(type: JavaCompile, dependsOn: jar) {
+    source = fileTree(pluginsDir) { include 'Battleship.java' }
+    classpath = files(jar.archiveFile)
+    destinationDirectory = file("${pluginClassesDir}/Battleship")
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+}
+
+task jarBattleship(type: Jar, dependsOn: compileBattleship) {
+    archiveFileName = 'Battleship.jar'
+    destinationDirectory = pluginsDir
+    from "${pluginClassesDir}/Battleship"
+}
+
+task compilePluginShared(type: JavaCompile, dependsOn: jar) {
+    source = fileTree(pluginsDir) { include 'ContentStringConverter.java' }
+    classpath = configurations.runtimeClasspath
+    destinationDirectory = file("${pluginClassesDir}/shared")
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+}
+
+task compileBulletinBoard(type: JavaCompile, dependsOn: [jar, compilePluginShared]) {
+    source = fileTree(pluginsDir) { include 'Bulletin_Board.java', 'BoardEntry.java' }
+    classpath = files(jar.archiveFile, "${pluginClassesDir}/shared")
+    destinationDirectory = file("${pluginClassesDir}/Bulletin_Board")
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+}
+
+task jarBulletinBoard(type: Jar, dependsOn: compileBulletinBoard) {
+    archiveFileName = 'Bulletin_Board.jar'
+    destinationDirectory = pluginsDir
+    from "${pluginClassesDir}/Bulletin_Board"
+    from "${pluginClassesDir}/shared"
+}
+
+task compileServerStats(type: JavaCompile, dependsOn: jar) {
+    source = fileTree(pluginsDir) { include 'Server_Stats.java' }
+    classpath = files(jar.archiveFile)
+    destinationDirectory = file("${pluginClassesDir}/Server_Stats")
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+}
+
+task jarServerStats(type: Jar, dependsOn: compileServerStats) {
+    archiveFileName = 'Server_Stats.jar'
+    destinationDirectory = pluginsDir
+    from "${pluginClassesDir}/Server_Stats"
+}
+
+task buildPlugins(dependsOn: [jarBattleship, jarBulletinBoard, jarServerStats]) {
+    group = 'build'
+    description = 'Builds all plugin jars into the plugins/ directory'
+}
