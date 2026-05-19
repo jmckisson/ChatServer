@@ -473,10 +473,10 @@ public class ChatServer {
     }
 
     public static void abortShutdown() {
-        instance._abortShutdown();
+        instance.doAbortShutdown();
     }
 
-    void _abortShutdown() {
+    private void doAbortShutdown() {
         if (shutdownTimer != null && shutdownTimer.isRunning()) {
             shutdownTimer.stop();
             shutdownTimer = null;
@@ -488,10 +488,10 @@ public class ChatServer {
 
 
     public static void shutdown(int seconds) {
-        instance._shutdown(seconds);
+        instance.doShutdown(seconds);
     }
 
-    void _shutdown(int seconds) {
+    private void doShutdown(int seconds) {
 
         if (shutdownTimer != null) {
             shutdownTimer.stop();

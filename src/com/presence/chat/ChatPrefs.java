@@ -11,7 +11,7 @@ import java.util.prefs.*;
 
 import static com.presence.chat.ANSIColor.*;
 
-public class ChatPrefs {
+public final class ChatPrefs {
 	static Preferences prefs = Preferences.userNodeForPackage(ChatPrefs.class);
 	
 	static final String PREF_AUTHIP			= "IP Auth";
