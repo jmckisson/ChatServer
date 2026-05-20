@@ -29,15 +29,16 @@ public class CMDAccounts implements Command {
 	}
 
 	public boolean execute(ChatClient sender, String[] args) {
-			
+
 		Vector<ChatAccount> accounts = AccountManager.getAccounts();
-			
+
 		StringBuilder strBuf = new StringBuilder();
-			
+
+		int index = 1;
 		for (ChatAccount account : accounts) {
 			String lastOn = (account.lastLogin() != null ? df.format(account.lastLogin()) : "Never");
-		
-			strBuf.append(String.format(TEMPLATE, accounts.indexOf(account) + 1, lastOn, account.getName(), account.getLevel()));
+
+			strBuf.append(String.format(TEMPLATE, index++, lastOn, account.getName(), account.getLevel()));
 		}
 		
 		sender.sendChat(strBuf.toString());
