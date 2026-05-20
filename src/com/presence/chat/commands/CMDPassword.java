@@ -37,20 +37,20 @@ public class CMDPassword implements Command {
 		//Ok set the new password
 		//sender.getAccount().setPassword(JCrypt.crypt("", args[1]));
 
-		String bcryptHashString = BCrypt.withDefaults().hashToString(12, args[1].toCharArray());
+		char[] pwChars = args[1].toCharArray();
 
-		BCrypt.Result result = BCrypt.verifyer().verify(args[1].toCharArray(), bcryptHashString);
+		// Offload BCrypt hashing off the event loop
+		ChatClient.getBCryptPool().execute(() -> {
+			String bcryptHashString = BCrypt.withDefaults().hashToString(12, pwChars);
 
-		if (result.verified) {
-			sender.getAccount().setPassword(bcryptHashString);
+			sender.getSocket().eventLoop().execute(() -> {
+				sender.getAccount().setPassword(bcryptHashString);
 
-			//Save
-			AccountManager.saveAccounts();
+				AccountManager.saveAccounts();
 
-			sender.serverChat("Ok, your new password has been set");
-		} else {
-			sender.serverChat("Could not verify hash of password");
-		}
+				sender.serverChat("Ok, your new password has been set");
+			});
+		});
 
 		return true;
 	}

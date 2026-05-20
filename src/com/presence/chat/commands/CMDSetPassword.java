@@ -56,20 +56,22 @@ public class CMDSetPassword implements Command {
 			return true;
 		}
 
-		String bcryptHashString = BCrypt.withDefaults().hashToString(12, pwArgs[1].toCharArray());
+		char[] pwChars = pwArgs[1].toCharArray();
+		String senderName = sender.getName();
+		String acName = ac.getName();
 
-		BCrypt.Result result = BCrypt.verifyer().verify(pwArgs[1].toCharArray(), bcryptHashString);
+		// Offload BCrypt hashing off the event loop
+		ChatClient.getBCryptPool().execute(() -> {
+			String bcryptHashString = BCrypt.withDefaults().hashToString(12, pwChars);
 
-		if (!result.verified) {
-			sender.serverChat("Could not verify hash of password");
-			return true;
-		}
+			sender.getSocket().eventLoop().execute(() -> {
+				ac.setPassword(bcryptHashString);
 
-		ac.setPassword(bcryptHashString);
-		
-		ChatServer.echo(String.format("%s[%s%s%s] %s%s%s just changed the password for %s%s%s.",
-			RED, WHT, ChatPrefs.getName(), RED, WHT, sender.getName(), RED, WHT, ac.getName(), RED));
-			
+				ChatServer.echo(String.format("%s[%s%s%s] %s%s%s just changed the password for %s%s%s.",
+					RED, WHT, ChatPrefs.getName(), RED, WHT, senderName, RED, WHT, acName, RED));
+			});
+		});
+
 		return true;
 	}
 }

@@ -292,17 +292,21 @@ public class ChatServer {
             //System.out.printf("comparing '%s' to '%s'\n", matcher.group(2), account.getPassword());
 
             String pwStr = matcherChatPrivate.group(2);
+            char[] pwChars = pwStr.toCharArray();
+            char[] hashChars = account.getPassword().toCharArray();
 
-            BCrypt.Result result = BCrypt.verifyer().verify(pwStr.toCharArray(), account.getPassword().toCharArray());
+            ChatClient.getBCryptPool().execute(() -> {
+                BCrypt.Result result = BCrypt.verifyer().verify(pwChars, hashChars);
 
-            if (result.verified) {
-                client.setAuthenticated(true, "Password Auth");
-
-            } else {
-                client.serverChat("Incorrect Password");
-
-                client.getProtocol().closeSocket();
-            }
+                client.getSocket().eventLoop().execute(() -> {
+                    if (result.verified) {
+                        client.setAuthenticated(true, "Password Auth");
+                    } else {
+                        client.serverChat("Incorrect Password");
+                        client.getProtocol().closeSocket();
+                    }
+                });
+            });
 
             return;
         }

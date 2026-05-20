@@ -9,6 +9,8 @@ package com.presence.chat;
 
 import java.net.*;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.*;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
@@ -27,6 +29,16 @@ import com.presence.chat.protocol.*;
 import static com.presence.chat.ANSIColor.*;
 
 public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
+    private static final ExecutorService BCRYPT_POOL = Executors.newFixedThreadPool(2, r -> {
+        Thread t = new Thread(r, "BCryptWorker");
+        t.setDaemon(true);
+        return t;
+    });
+
+    public static ExecutorService getBCryptPool() {
+        return BCRYPT_POOL;
+    }
+
     private ChatProtocol protocol;
     private Channel myChannel;
     private ChatRoom myRoom;
@@ -800,17 +812,23 @@ public class ChatClient extends SimpleChannelInboundHandler<DecodedMsg> {
                 return;
             }
 
-            //User supplied a password, check if it matches
-            BCrypt.Result result = BCrypt.verifyer().verify(pwStr.toCharArray(), account.getPassword().toCharArray());
+            //User supplied a password, check if it matches off the event loop
+            char[] pwChars = pwStr.toCharArray();
+            char[] hashChars = account.getPassword().toCharArray();
 
-            if (result.verified) {
-                setAuthenticated(true, "Password Auth");
+            BCRYPT_POOL.execute(() -> {
+                BCrypt.Result result = BCrypt.verifyer().verify(pwChars, hashChars);
 
-            } else {
-                serverChat("Incorrect Password");
-
-                getProtocol().closeSocket();
-            }
+                // Dispatch back to the event loop for thread-safe channel operations
+                myChannel.eventLoop().execute(() -> {
+                    if (result.verified) {
+                        setAuthenticated(true, "Password Auth");
+                    } else {
+                        serverChat("Incorrect Password");
+                        getProtocol().closeSocket();
+                    }
+                });
+            });
 
             return;
         }

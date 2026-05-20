@@ -51,18 +51,6 @@ public class CMDAdd implements Command {
 			return true;
 		}
 
-		String bcryptHashString = BCrypt.withDefaults().hashToString(12, addArgs[1].toCharArray());
-
-		BCrypt.Result result = BCrypt.verifyer().verify(addArgs[1].toCharArray(), bcryptHashString);
-
-		if (!result.verified) {
-			sender.serverChat("Could not verify hash of password");
-			return true;
-		}
-
-		//Ok account doesnt exist, create it
-		ac = new ChatAccount(accountName, bcryptHashString);
-	
 		//Default level is 0 unless otherwise specified
 		int level = 0;
 		if (addArgs.length == 3) {
@@ -72,28 +60,35 @@ public class CMDAdd implements Command {
 					level = l;
 			} catch (NumberFormatException e) {}
 		}
-		
-		ac.setLevel(level);
-		
-		//Add account to AccountManager
-		if (AccountManager.addAccount(ac)) {	
-			
-			//Save
-			AccountManager.saveAccounts();
-			
-			ChatServer.echo(String.format("%s[%s%s%s] Account %s%s%s(%s%d%s)%s added by %s%s%s",
-				RED, WHT, ChatPrefs.getName(), RED, WHT, accountName, YEL, WHT, level, YEL, RED, WHT, sender.getName(), RED));
-			
-			//sender.sendChat(String.format("Ok, you just added a level %d account for %s", level, accountName));
-			
-			Logger.getLogger("global").info(String.format("%s added account for %s (level %d)", sender.getName(), accountName, level));
-			
-		} else {
-			sender.sendChat(String.format("Oops, there was an error adding an account for %s", accountName));
-			
-			Logger.getLogger("global").info(String.format("Error attempting to add account %s by %s", accountName, sender.getName()));
-		}
-		
+
+		final int finalLevel = level;
+		final String senderName = sender.getName();
+		char[] pwChars = addArgs[1].toCharArray();
+
+		// Offload BCrypt hashing off the event loop
+		ChatClient.getBCryptPool().execute(() -> {
+			String bcryptHashString = BCrypt.withDefaults().hashToString(12, pwChars);
+
+			// Dispatch back to the event loop for thread-safe state changes
+			sender.getSocket().eventLoop().execute(() -> {
+				ChatAccount newAc = new ChatAccount(accountName, bcryptHashString);
+				newAc.setLevel(finalLevel);
+
+				if (AccountManager.addAccount(newAc)) {
+					AccountManager.saveAccounts();
+
+					ChatServer.echo(String.format("%s[%s%s%s] Account %s%s%s(%s%d%s)%s added by %s%s%s",
+						RED, WHT, ChatPrefs.getName(), RED, WHT, accountName, YEL, WHT, finalLevel, YEL, RED, WHT, senderName, RED));
+
+					Logger.getLogger("global").info(String.format("%s added account for %s (level %d)", senderName, accountName, finalLevel));
+				} else {
+					sender.sendChat(String.format("Oops, there was an error adding an account for %s", accountName));
+
+					Logger.getLogger("global").info(String.format("Error attempting to add account %s by %s", accountName, senderName));
+				}
+			});
+		});
+
 		return true;
 	}
 }
