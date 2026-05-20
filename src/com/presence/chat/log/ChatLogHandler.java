@@ -9,6 +9,7 @@ package com.presence.chat.log;
 
 import java.util.*;
 import java.util.logging.*;
+import java.util.logging.Formatter;
 
 import com.presence.chat.ANSIColor;
 import com.presence.chat.ChatClient;
@@ -21,7 +22,6 @@ public class ChatLogHandler extends Handler {
 	LinkedList<LogRecord> records;
 
 	public ChatLogHandler(int size) {
-		super();
 		
 		sizeThreshold = size;
 		
@@ -40,21 +40,23 @@ public class ChatLogHandler extends Handler {
 		//Maintain circular buffer of records
 		records.addFirst(record);
 		
-		if (records.size() > sizeThreshold)
+		if (records.size() > sizeThreshold) {
 			records.removeLast();
+		}
 			
 		//String logMsg = getFormatter().format(record);
 	}
 	
 	
 	public String getFormattedHistory(ChatClient sender, String[] args) {
-		if (records.size() == 0)
+		if (records.isEmpty()) {
 			return String.format("%s chats to you, 'There are no messages'", ChatPrefs.getName());
-	
+		}
+
 		int count;
 		String grepStr = null;
 		
-		java.util.logging.Formatter fmt = getFormatter();
+		Formatter fmt = getFormatter();
 		
 		//System.out.println("using formatter: " + fmt);
 		
@@ -79,9 +81,10 @@ public class ChatLogHandler extends Handler {
 			}
 		
 			count = Math.min(val, records.size());
-		} else
+		} else {
 			count = Math.min(20, records.size());
-		
+		}
+
 		//System.out.println("count: " + count + "  grepStr: " + grepStr);
 		
 		boolean compact = sender.getAccount().isCompact();
