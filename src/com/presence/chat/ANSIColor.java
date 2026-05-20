@@ -9,7 +9,7 @@ package com.presence.chat;
 
 import java.util.regex.Pattern;
 
-public class ANSIColor {
+public final class ANSIColor {
 	private static final Pattern ANSI_PATTERN = Pattern.compile("\u001b\\[[0-9;]+m");
 	public static final String NRM = (char)27 + "[0m";
 	public static final String BLD = (char)27 + "[1m";
