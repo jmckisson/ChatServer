@@ -87,21 +87,26 @@ public class ChatLogHandler extends Handler {
 		boolean compact = sender.getAccount().isCompact();
 		
 		Iterator<LogRecord> it = records.iterator();
-		
+		String separator = compact ? "" : "\n";
+
+		List<String> lines = new ArrayList<>();
+
 		while (it.hasNext() && count > 0) {
 			LogRecord rec = it.next();
-			
+
 			String recString = fmt.format(rec);
-			
-			if (grepStr == null || (grepStr != null && ANSIColor.strip(recString).toLowerCase().contains(grepStr))) {
-			
-				strBuf.insert(0, recString + (compact ? "" : "\n"));
-				
+
+			if (grepStr == null || ANSIColor.strip(recString).toLowerCase().contains(grepStr)) {
+				lines.add(recString + separator);
 				--count;
-			} else
-				continue;
+			}
 		}
-		
+
+		// Records are newest-first, reverse to get chronological order
+		for (int i = lines.size() - 1; i >= 0; i--) {
+			strBuf.append(lines.get(i));
+		}
+
 		return strBuf.toString();
 	}
 
