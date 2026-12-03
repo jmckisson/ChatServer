@@ -135,7 +135,7 @@ public class ChatServer {
     }
 
     public static final String VERSION =
-            "jChatServ 2.1";
+            "jChatServ 2.1 (Mudlet Enabled)";
 
     public static String sUsageString = "Usage: /chat " + ChatPrefs.getName() + " %s";
 
