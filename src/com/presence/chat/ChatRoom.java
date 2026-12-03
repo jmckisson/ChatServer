@@ -309,7 +309,8 @@ public class ChatRoom {
 
     public void sendSideChannel(String channel, String msg, ChatClient from, ChatClient exclude) {
 
-        Logger.getGlobal().info(String.format("SideChannel <%s> %s", channel, msg));
+        // FINE: clients such as VFrames send side channel data every few seconds
+        Logger.getGlobal().fine(() -> String.format("SideChannel <%s> %s", channel, msg));
 
         ChatAccount ac = from != null ? from.getAccount() : null;
         String accountName = ac != null ? ac.getName() : ChatPrefs.getName();
